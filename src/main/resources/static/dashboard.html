@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Construction Control</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 24px; }
+        h1 { color: #1a1a2e; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card h2 { font-size: 18px; margin-bottom: 8px; color: #1a1a2e; }
+        .card p { color: #666; font-size: 14px; margin-bottom: 12px; }
+        .status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .IN_PROGRESS { background: #e3f2fd; color: #1565c0; }
+        .COMPLETED { background: #e8f5e9; color: #2e7d32; }
+        .PLANNING { background: #fff3e0; color: #e65100; }
+        .error { color: red; padding: 16px; }
+    </style>
+</head>
+<body>
+<h1>🏗️ Construction Control — Дашборд</h1>
+<div id="projects" class="grid">Загрузка...</div>
+
+<script>
+    async function loadProjects() {
+        try {
+            const res = await fetch('http://localhost:8080/api/projects');
+            const projects = await res.json();
+            const grid = document.getElementById('projects');
+
+            grid.innerHTML = projects.map(p => `
+                    <div class="card">
+                        <h2>${p.name}</h2>
+                        <p>📍 ${p.address}</p>
+                        <span class="status ${p.status}">${p.status}</span>
+                    </div>
+                `).join('');
+        } catch (e) {
+            document.getElementById('projects').innerHTML =
+                '<p class="error">Сервер недоступен. Запусти Spring Boot.</p>';
+        }
+    }
+
+    loadProjects();
+</script>
+</body>
+</html>
